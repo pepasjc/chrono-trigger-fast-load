@@ -1,0 +1,30 @@
+# Game data never enters the repo.
+/disc/
+/build/
+/work/
+/release/
+/patched/
+/iso/
+/save/
+/shots/
+/video/
+*.bin
+!tools/prebuilt/*.bin
+!tools/prebuilt/jp/*.bin
+*.cue
+*.iso
+*.chd
+*.VCD
+*.mcd
+*.state
+*.srm
+*.xdelta
+local_paths.json
+__pycache__/
+.venv/
+*.o
+*.elf
+# screenshot goldens are game content: kept locally; their pixel hashes in tests/expected.json are committed
+tests/golden/*.png
+# belongs to another project (xmencota teaser capture)
+tools/capture_cota_teaser.py

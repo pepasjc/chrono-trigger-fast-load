@@ -1,0 +1,4 @@
+{
+ "_comment": "Machine paths for this project only; shared ones live in ~/.pepa/config.json. Copy to local_paths.json.",
+ "CT_DEPLOY_BIN": "X:/path/to/the/deployed/Chrono Trigger Fast Load.bin"
+}

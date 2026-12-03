@@ -1,0 +1,131 @@
+# Chrono Trigger (USA SLUS-01363 & Japan SLPS-02430) Fast Load Patch v1.0 — Web Patcher
+# Build page: uv run python -m pepa.web.make web/web.toml
+
+[page]
+title = "Chrono Trigger (PS1) — Fast Load Patch v1.0"
+description = "Patches your own Chrono Trigger (USA SLUS-01363 or Japan SLPS-02430) PlayStation disc image in your browser. Nothing is uploaded."
+out = "../build/web/index.html"
+langs = ["en", "pt", "ja"]
+about = { en = "about.md", pt = "about_pt.md", ja = "about_ja.md" }
+stages = [["compress", 45], ["patch", 15], ["image", 25], ["digest", 15]]
+
+[page.texts.en]
+sub = "Fast Load Patch v1.0 for PlayStation (USA SLUS-01363 & Japan SLPS-02430)"
+"st.compress" = "Compressing overlays, maps, and archives"
+"st.patch" = "Assembling resident menu and executable"
+"st.image" = "Rebuilding disc image and EDC/ECC"
+"st.digest" = "Verifying SHA-1"
+
+[page.texts.pt]
+sub = "Patch Fast Load v1.0 para PlayStation (USA SLUS-01363 e Japão SLPS-02430)"
+"st.compress" = "Comprimindo overlays, mapas e arquivos"
+"st.patch" = "Montando menu residente e executável"
+"st.image" = "Reconstruindo imagem do disco e EDC/ECC"
+"st.digest" = "Verificando SHA-1"
+
+[page.texts.ja]
+"lang.name" = "日本語"
+"theme.title" = "ライト／ダークを切り替え"
+sub = "PlayStation 用 Fast Load パッチ v1.0（北米版 SLUS-01363・日本版 SLPS-02430）"
+lead = "お手持ちのファイルを選んでください。このページが<strong>お使いのコンピューターの中で</strong>パッチを当てたファイルを作り、そのままお渡しします。何もアップロードされず、このページにゲームのデータは含まれていません。"
+"main.h" = "あなたのファイル"
+"main.drop" = "ここにファイルをドロップ、またはクリックして選択"
+"input.h" = "別のファイル"
+"input.opt" = "任意"
+"input.drop" = "ここにファイルをドロップ、またはクリックして選択"
+"input.remove" = "削除"
+"check.hashing" = "{0} を確認中…"
+"check.ok" = "認識しました: {0}"
+"check.sha" = "このファイルの SHA-1:"
+"check.busy" = "確認中…"
+"build.h" = "作成"
+"build.go" = "パッチ済みファイルを作成"
+"build.cancel" = "キャンセル"
+"plan.none" = "まずファイルを選んでください。"
+"plan.exp" = "期待される SHA-1:"
+"plan.noexp" = "この組み合わせの基準 SHA-1 はありません"
+"ready" = "準備ができました。作成はこのタブの中で行われます。タブを開いたままにしてください。"
+"result.h" = "パッチ済みファイル"
+"dl.main" = "{0} をダウンロード"
+"dl.cue" = ".cue をダウンロード"
+"dl.zip" = "両方を .zip でまとめて"
+"dl.file" = "{0} をダウンロード"
+"f.file" = "ファイル"
+"f.built" = "作成時間"
+"f.newdata" = "新しいデータは {0}、残りはお手持ちのファイルそのままです"
+"v.none" = "基準が記録されていません"
+"v.ok" = "✓ 基準の作成結果と一致しました"
+"v.bad" = "✗ 基準の作成結果と異なります（{0}）— お手数ですがご報告ください"
+log = "作成ログ"
+elapsed = "経過時間"
+done = "完了しました。"
+cancelled = "キャンセルしました。"
+"st.hash" = "ファイルを確認中"
+"st.jobs" = "準備中（並列処理）"
+"st.build" = "作成中"
+"st.digest" = "チェックサム"
+"st.compress" = "オーバーレイ・マップ・アーカイブを圧縮中"
+"st.patch" = "常駐メニューと実行ファイルを組み立て中"
+"st.image" = "ディスクイメージと EDC/ECC を作り直し中"
+"rt.preparing" = "作成ツールを準備中…"
+"rt.runtime" = "Python を読み込み中"
+"rt.packages" = "Python パッケージを読み込み中"
+"rt.bundle" = "作成ツールを展開中"
+"fatal.more" = "ページを再読み込みして、もう一度お試しください。作成ツールは Python（約 25 MB）を最初の一度だけダウンロードし、以降はブラウザーのキャッシュから読み込みます。"
+"fatal.worker" = "作成処理が停止しました: {0}"
+"fatal.init" = "作成ツールを起動できませんでした: {0}"
+"err.failed" = "作成が停止しました: {0}"
+"err.internal" = "内部エラーで作成が停止しました: {0}<br><small>詳しくは下のログをご覧ください。</small>"
+"fine" = "<a href=\"https://pyodide.org/\" rel=\"noopener\">Pyodide</a>（WebAssembly 上の Python）で動作し、{0} から読み込まれます。作成処理はこのプロジェクト自身の Python パイプラインです。"
+"pyo.pinned" = "{0}（固定バージョン）"
+"pyo.embedded" = "このページ（ネットワーク不要）"
+"lic.h" = "このページに含まれるコンポーネントのライセンス"
+"lic.src" = "このページのソースコード:"
+
+[[page.inputs]]
+id = "disc"
+main = true
+label = { en = "Your Chrono Trigger (USA or Japan) disc image", pt = "Sua imagem de Chrono Trigger (USA ou Japão)", ja = "お手持ちのクロノ・トリガー（北米版または日本版）のディスクイメージ" }
+hint = { en = "Redump .bin (MODE2/2352) — USA SLUS-01363 (547,470,336 bytes) or Japan SLPS-02430 (610,367,520 bytes)", pt = ".bin Redump (MODE2/2352) — USA SLUS-01363 (547.470.336 bytes) ou Japão SLPS-02430 (610.367.520 bytes)", ja = "Redump 形式の .bin（MODE2/2352）— 北米版 SLUS-01363（547,470,336 バイト）または日本版 SLPS-02430（610,367,520 バイト）" }
+accept = ".bin,.cue,.img"
+
+[bundle]
+root = ".."
+include = [
+  "tools/paths.py",
+  "tools/build.py",
+  "tools/iso.py",
+  "tools/disc.py",
+  "tools/blobs.py",
+  "tools/lz16.py",
+  "tools/hooks_build.py",
+  "tools/nmenu_data.py",
+  "tools/bootcards.py",
+  "tools/web_plugin.py",
+  "tools/prebuilt/hooks_blob.bin",
+  "tools/prebuilt/hooks_meta.json",
+  "tools/prebuilt/nmenu_code.bin",
+  "tools/prebuilt/ram8.bin",
+  "tools/prebuilt/card1.bin",
+  "tools/prebuilt/card2_stub.bin",
+  "tools/prebuilt/card2_overlay.npz",
+  "tools/prebuilt/jp/hooks_blob.bin",
+  "tools/prebuilt/jp/hooks_meta.json",
+  "tools/prebuilt/jp/nmenu_code.bin",
+  "tools/prebuilt/jp/card1.bin",
+  "tools/prebuilt/jp/card2_stub.bin",
+]
+plugin = "web_plugin"
+sys_path = ["tools"]
+pepa = "auto"
+
+[runtime]
+pyodide = "0.25.1"
+mode = "cdn"
+packages = ["numpy"]
+
+[js]
+zopfli = true
+
+[licences]
+source = true
