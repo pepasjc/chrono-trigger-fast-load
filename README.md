@@ -105,44 +105,17 @@ for USA, `ct-fastload-jp-v1.0.xdelta` for Japan), `.cue` sheets, and `apply.bat`
 
   Pair the result with the matching `.cue` from the zip. Converting it to CHD with chdman works
   too.
-- **In the browser:** the web patcher (https://pepasjc.github.io/chrono-trigger-fast-load/) runs the same build as the command line in your browser.
+- **In the browser:** the web patcher (https://pepasjc.github.io/chrono-trigger-fast-load/) builds the patched image in your browser.
   The disc image is never uploaded, and the page contains no game data.
 
-## Building from source
+## Source code
 
-The build uses [pepa-tools](https://github.com/pepasjc/pepa-tools) through
-[uv](https://docs.astral.sh/uv/). Put your dumps in `disc/` under their Redump names
-(`Final Fantasy Chronicles - Chrono Trigger (USA).bin` + `.cue`, `Chrono Trigger (Japan).bin` +
-`.cue`), then:
+The source (build tools, hook code, pause menu, 8 MB cache module and tests) is being reorganized
+and will be published here again. The documents below describe it and cite its file paths:
 
-```bash
-uv sync
-uv run python tools/build.py                 # USA -> build/chrono_fastload.bin/.cue
-uv run python tools/build.py --src "disc/Chrono Trigger (Japan).bin" --out build/chrono_fastload_jp.bin
-uv run pepa check                            # unit -> build -> emulator scenario tests
-uv run python -m pepa.release.make release.toml   # xdelta patches, README, zip in release/
-uv run python -m pepa.web.make web/web.toml  # browser patcher -> build/web/index.html
-```
-
-The build needs no compiler: the MIPS code is shipped precompiled in `tools/prebuilt/`. The output
-is deterministic, and `uv run pepa check` compares it with the SHA-1s above. After editing
-`hooks/`, `nmenu/` or `ram8/`, rebuild `tools/prebuilt/` with
-`uv run python tools/build_prebuilt.py`. This needs a MIPS toolchain (`MIPS_PREFIX` in the pepa
-configuration). The emulator tests need libretro cores and a BIOS (`uv run pepa doctor psx`).
-Most of them also need local memory card saves, see [docs/testing.md](docs/testing.md).
-
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `hooks/` | resident hook blob (loader, streaming inflater, CD scheduling, caches, boot cards) |
-| `nmenu/` | resident pause menu |
-| `ram8/` | 8 MB RAM cache module |
-| `tools/` | build (`build.py`, shared with the web patcher through `web_plugin.py`), disc and executable tools, emulator and MiSTer test routes |
-| `tools/prebuilt/` | compiled MIPS binaries (no game data) |
-| `tests/` | `pepa check` tests; `tests/expected.json` holds the recorded values |
-| `web/` | web patcher page |
-| `docs/` | technical documentation |
+- [docs/architecture.md](docs/architecture.md): how the PlayStation port of the game works.
+- [docs/patch.md](docs/patch.md): how the patch works, end to end.
+- [docs/testing.md](docs/testing.md): how it was tested.
 
 No game data is in this repository: no disc images, extracted files, graphics, saves or
 screenshots.
