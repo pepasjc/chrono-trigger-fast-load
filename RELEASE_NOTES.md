@@ -5,6 +5,8 @@ The PlayStation release of Chrono Trigger is known for its loading: the pause me
 instantly, and speeds up the rest of the game's loading. It works on a stock PS1 with 2 MB of RAM,
 and uses the 8 MB expansion on emulators and MiSTer when it is there.
 
+Video: https://youtu.be/R1N3Guo6xb8
+
 | Transition | Original | Fast Load |
 |---|---:|---:|
 | Pause menu open | 5.48 s | **instant** |
@@ -34,7 +36,7 @@ You need your own Redump dump (`.bin`, MODE2/2352):
 | Final Fantasy Chronicles - Chrono Trigger (USA) | 547,470,336 bytes | `7cc5ae691eeb92584d74db45be4d971bc6bb3366` |
 | Chrono Trigger (Japan) | 610,367,520 bytes | `af9a47c3aaf72581c1d57eb23b52b7124e47d429` |
 
-- **In your browser:** open the web patcher (the HTML file attached to this release), pick your
+- **In your browser:** open the web patcher at https://pepasjc.github.io/chrono-trigger-fast-load/ (or the HTML file attached to this release), pick your
   `.bin`, and download the patched image. Nothing is uploaded.
 - **With xdelta:** unzip the release and run `apply.bat` (Windows) or `apply.sh` (Linux, macOS)
   next to your `.bin`. The script checks the dump first.

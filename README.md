@@ -6,7 +6,9 @@ all, and room changes, world map transitions, save/load screens and Time Gate wa
 93% faster. The patch runs on a stock PS1 with 2 MB of RAM. On emulators and FPGA cores with the
 8 MB RAM expansion it uses the extra RAM as a cache.
 
-Source and documentation: https://github.com/pepasjc/chrono-trigger-fast-load
+- **Patch in your browser:** https://pepasjc.github.io/chrono-trigger-fast-load/
+- **Download (xdelta patches):** https://github.com/pepasjc/chrono-trigger-fast-load/releases/tag/v1.0
+- **Video:** https://youtu.be/R1N3Guo6xb8
 
 ## What it does
 
@@ -103,7 +105,7 @@ for USA, `ct-fastload-jp-v1.0.xdelta` for Japan), `.cue` sheets, and `apply.bat`
 
   Pair the result with the matching `.cue` from the zip. Converting it to CHD with chdman works
   too.
-- **In the browser:** the web patcher runs the same build as the command line in your browser.
+- **In the browser:** the web patcher (https://pepasjc.github.io/chrono-trigger-fast-load/) runs the same build as the command line in your browser.
   The disc image is never uploaded, and the page contains no game data.
 
 ## Building from source
