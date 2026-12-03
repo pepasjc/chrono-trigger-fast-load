@@ -1,5 +1,7 @@
 # Chrono Trigger (PlayStation) Fast Load v1.0
 
+[![Chrono Trigger (PlayStation) Fast Load trailer](https://img.youtube.com/vi/R1N3Guo6xb8/maxresdefault.jpg)](https://youtu.be/R1N3Guo6xb8)
+
 A load-time patch for the PlayStation release of Chrono Trigger, USA (`SLUS-01363`, from *Final
 Fantasy Chronicles*) and Japan (`SLPS-02430`). The pause menu opens and closes with no loading at
 all, and room changes, world map transitions, save/load screens and Time Gate warps load 44% to
