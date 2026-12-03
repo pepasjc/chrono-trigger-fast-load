@@ -110,8 +110,16 @@ for USA, `ct-fastload-jp-v1.0.xdelta` for Japan), `.cue` sheets, and `apply.bat`
 
 ## Source code
 
-The source (build tools, hook code, pause menu, 8 MB cache module and tests) is being reorganized
-and will be published here again. The documents below describe it and cite its file paths:
+This repository has the patch's own code:
+
+| Path | Contents |
+|---|---|
+| `hooks/` | resident hook blob: loader, streaming inflater, CD scheduling, caches, boot cards (C and MIPS assembly) |
+| `nmenu/` | resident pause menu |
+| `ram8/` | 8 MB RAM cache module |
+
+The build tools, the web patcher sources and the tests are being reorganized and will be
+published here again. The documents below describe them and cite their file paths:
 
 - [docs/architecture.md](docs/architecture.md): how the PlayStation port of the game works.
 - [docs/patch.md](docs/patch.md): how the patch works, end to end.
