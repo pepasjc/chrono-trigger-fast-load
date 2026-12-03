@@ -58,6 +58,6 @@ You need your own Redump dump (`.bin`, MODE2/2352):
   BIOS. Seen on MiSTer after New Game; also possible on a real PS1.
 - The CHRONO TRIGGER logo was missing from the US title menu.
 
-How it all works: [docs/patch.md](docs/patch.md) and [docs/architecture.md](docs/architecture.md).
+How it all works: [docs/patch.md](https://github.com/pepasjc/chrono-trigger-fast-load/blob/main/docs/patch.md) and [docs/architecture.md](https://github.com/pepasjc/chrono-trigger-fast-load/blob/main/docs/architecture.md).
 
 Not affiliated with or endorsed by Square Enix. The patch contains no game data.
