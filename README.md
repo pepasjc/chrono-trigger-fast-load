@@ -19,6 +19,10 @@ all, and room changes, world map transitions, save/load screens and Time Gate wa
   speed, message speed, stereo/mono, cursor memory, music reverb) and Order. Its graphics, fonts
   and tables are taken from your own disc when the patch is applied. Selecting Save, or pressing
   SELECT anywhere in the menu, opens the original menu with the memory card screen.
+- **SNES-style music.** A Music setting in the pause menu's Config: **SNES** (the default) gives
+  the music an echo set up like the Super Nintendo original, **DRY** turns the echo off, and **PSX**
+  keeps the PlayStation port's reverb. The choice is saved with your game (details in
+  [docs/patch.md](docs/patch.md#music)).
 - **Streamed DEFLATE overlays.** The town, world map, battle and menu programs (`KOK`, `KAZ`,
   `BTL`, `MENU`) are DEFLATE-compressed and decompressed while the sectors are still arriving from
   the CD.

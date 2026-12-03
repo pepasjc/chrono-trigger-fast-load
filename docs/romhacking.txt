@@ -1,6 +1,7 @@
 Chrono Trigger on the PlayStation is known for its loading: the pause menu alone takes about 5.5 seconds to open, and every room, town and battle waits on the CD. This patch replaces the pause menu with a native one that stays in memory and opens instantly, and speeds up the rest of the game's loading.
 
 - Instant pause menu: Equip (with stat previews), Item, Tech, Config and Order, drawn with the game's own portraits, font and sounds, all taken from your own disc when you patch it. SELECT (or Save at a save point / world map) opens the original menu for saving.
+- SNES-style music: a new Music setting in the pause menu's Config. SNES (the default) gives the music the echo of the Super Nintendo original, DRY turns the echo off, and PSX keeps the PlayStation port's reverb. Saved with your game.
 - Faster loading everywhere: room transitions 3.8 s -> 1.3 s, town to world map 5.2 s -> 2.2 s, world map to town 5.7 s -> 3.2 s. Towns, the world map, battles, music and sprites are DEFLATE-compressed, decompressed while the CD is still reading, and laid out on the disc to cut seeks.
 - Works on a stock PS1 with 2 MB of RAM. With the 8 MB expansion (DuckStation, SwanStation, MiSTer) a RAM cache makes revisits near instant.
 - Two patches: Final Fantasy Chronicles - Chrono Trigger (USA, SLUS-01363) and Chrono Trigger (Japan, SLPS-02430).

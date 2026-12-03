@@ -20,6 +20,9 @@ Video: https://youtu.be/R1N3Guo6xb8
 - **Instant pause menu.** Equip (with stat previews), Item, Tech, Config and Order, drawn with the
   game's own portraits, font and sounds, all taken from your disc when you patch it. SELECT, or Save
   at a save point or on the world map, opens the original menu for saving.
+- **SNES-style music.** A new Music setting in the pause menu's Config: **SNES** (the default)
+  gives the music the echo of the Super Nintendo original, **DRY** turns the echo off, and **PSX**
+  keeps the PlayStation port's reverb. The choice is saved with your game.
 - **Faster loading everywhere.** Towns, the world map, battles, music and sprites are recompressed
   with DEFLATE and decompressed while the CD is still reading, and laid out on the disc to cut seeks.
 - **8 MB RAM cache.** With the 8 MB expansion (DuckStation, SwanStation, MiSTer), most areas come
