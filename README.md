@@ -133,3 +133,8 @@ published here again. The documents below describe them and cite their file path
 
 No game data is in this repository: no disc images, extracted files, graphics, saves or
 screenshots.
+
+## Credits
+
+- Patch, tools and patcher: pepa. Follow me @pepasjc.
+- Reverse engineering, design and testing were done by hand; AI tools were used for parts of the coding, documentation and troubleshooting.
