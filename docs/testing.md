@@ -39,10 +39,15 @@ No disc image, no emulator. Synthetic data only.
 - `tools/map_sweep.py` map lists, its report against a baseline and its `compare` against the
   unpatched run; `tools/title_soak.py` flags a garbled logo; `tools/map_savecard.py` picks the
   right maps from a sweep; the POPS `.VCD` header matches one known to boot (`tools/make_vcd.py`).
+- `tests/test_snesmod.py`: `tools/prebuilt/snesmod.bin` matches `snesmod/`, holds no game data,
+  and its table of game addresses matches the hook blob's for both regions.
+- `tests/test_save_conv.py`: the save converter round-trips SNES SRAM and every card format.
+- `tests/test_run_8mb_child.py`: an 8 MB child that hangs on exit after writing its result is
+  killed and its result kept (SwanStation can fault or hang while its process exits).
 
 ### Layer 2: build (`tests/test_build.py`)
 
-Needs your own Redump dump in `disc/`; skips without it.
+Needs a Redump dump in `disc/`; skips without it.
 
 - The dump is the Redump image (SHA-1 check).
 - The build's SHA-1 is the recorded one.
@@ -50,6 +55,8 @@ Needs your own Redump dump in `disc/`; skips without it.
 - The web patcher (the same pipeline under Pyodide) produces the same bytes.
 - An xdelta patch made from the dump and the build reproduces the build when applied (needs
   xdelta3).
+- `tests/test_deadslots.py`: no code on the disc (executable, overlays raw and decompressed)
+  calls a function entry inside a dead-code slot the hook blob reuses, USA and Japan.
 
 The first four checks also run for the Japanese disc (`disc/Chrono Trigger (Japan).bin`) when it
 is present.
@@ -71,12 +78,19 @@ and need only the cores.
 | `test_scenario_2mb.py` | `regress.py --2mb`, `prerelease_check.py --ext2` | 2 MB route (below); Extras mode and the full-party save |
 | `test_scenario_8mb.py` | `regress.py --8mb`, `prerelease_check.py --ext8` | 8 MB route; NMENU on 8 maps including Mt. Denadoro |
 | `test_scenario_audit.py` | `audit.py --static --archives --vram --sound --spots`, `audit.py --vram496 --maps` | RAM/VRAM audits, all 496 maps |
-| `test_scenario_menu_fixes.py` | `test_v10_fixes.py` | the eight 1.0 menu fixes |
+| `test_scenario_menu_fixes.py` | `test_v10_fixes.py`, `test_v11_fixes.py`, `test_v11_save.py` | the eight 1.0 menu fixes; Config follows the original (issue #3); Save from the pause menu writes the same card as the original menu |
 | `test_scenario_cache_sig.py` | `test_cache_sig.py`, `test_cache_sig.py --8mb` | a corrupted cached word is detected and the data comes from the disc |
 | `test_scenario_battle.py` | `battle_sweep.py --only 0,2,4` | one party through every tech and battle items |
 | `test_scenario_map_sweep.py` | `map_sweep.py emu` on 9 maps | towns, dungeons and a world map load cleanly |
 | `test_scenario_map_savecard.py` | `map_savecard.py --maps 0x0c5,0x001 --verify` | saves made with a forced map id load into that map |
 | `test_scenario_jp.py` | `test_jp.py --2mb`, `test_jp.py --8mb` | the Japanese build on both machines |
+| `test_scenario_bios.py` | `bios_boot.py` | boot past the cards on OpenBIOS, the PS3 BIOS and SCPH-7001 (issue #2) |
+| `test_scenario_saveconv.py` | `test_saveconv_live.py` | saves converted from the SNES load in Beetle PSX |
+| `test_scenario_snesaudio.py` | `snesaudio/snesref.py compare`, `playbytes`, `test_snesaudio_live.py`, `test_bedroom_music.py` | SNES sound bank, live playback, music changes in the Cathedral and in Crono's bedroom on both 8 MB builds |
+| `test_scenario_snes_load.py` | `test_snes_load.py` | SNES music mode loads a room as fast as PSX mode (song read-ahead) |
+| `test_scenario_extras.py` | `test_extras.py` | Extras → Theater plays a movie, USA and Japan |
+| `test_scenario_trapslots.py` | `trap_slots.py` | on the stock disc, no function the hook blob overwrites runs (traps, SwanStation) |
+| `test_scenario_release_states.py` | `make_release_states.py` | the release screenshot route reaches every screen |
 
 ## Emulator routes
 
@@ -84,7 +98,7 @@ All of these run on the build in `build/` and can be started directly with `uv r
 tools/<name>.py`.
 
 **`tools/regress.py --2mb | --8mb | --all`**: the main regression route. It covers the title badge
-(`FAST LOAD 1.0`, and `8MB` only on 8 MB), the dialog border on the New Game dialog, NMENU on
+(`FAST LOAD 1.1`, and `8MB` only on 8 MB), the dialog border on the New Game dialog, NMENU on
 several maps with all six screens (CLUT area and wallpaper not overwritten, atlas restored), a
 battle, NMENU, a second battle and techs (battle VRAM cache, MONSTER.DAT exact), a memory card
 save through the original MENU.BIN followed by a cold reboot and load, and on 8 MB the RAM8 cache
@@ -200,13 +214,17 @@ git-ignored `local_paths.json`).
 
 ```bash
 uv run python tools/mister_test.py --status                # is the MiSTer idle (read-only)
-uv run python tools/mister_test.py --tag v10_2mb           # hardware route
+uv run python tools/mister_test.py --tag v11_2mb           # hardware route
 uv run python tools/mister_test.py --selftest-detectors    # detectors on saved screenshots
 ```
 
 The `mister_test.py` route loads the Cathedral save from the title. It enters the Cathedral, opens
 and closes NMENU, plays the organ and opens the hidden door, fights Diablos and a second battle,
-and opens NMENU again after the fights. Screenshots at each step go through the stripe, grey-tile
+and opens NMENU again after the fights. On PSX_Debug it checks that the battle program loads
+and the field program returns for each fight. The first victory screenshot must show the
+experience message. The enemy HP box has the same border and shorter text. The 2 MB emulator
+test replays the walk with zero and six extra frames of Up at the door.
+Screenshots at each step go through the stripe, grey-tile
 and dialog-border detectors and are compared with the pre-battle frames. `--core psx_stock` runs
 on the stock core. Long MiSTer runs (`map_sweep.py mister`, overnight) have a watchdog (`--life`,
 12 h by default).
@@ -215,7 +233,7 @@ on the stock core. Long MiSTer runs (`map_sweep.py mister`, overnight) have a wa
 
 **PS2 with POPStarter / OPL.** `tools/make_vcd.py` builds a POPS `.VCD` and the OPL Apps entry
 from the patched `.bin`. On POPS the patch turns off overlay and SDZ streaming (see
-[patch.md](patch.md#ps2-popstarter--opl)). The known 1.0 issues there are listed in the README.
+[patch.md](patch.md#ps2-popstarter--opl)). The known issues there are listed in the README.
 
 ## What stays manual
 

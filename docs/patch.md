@@ -63,12 +63,12 @@ Every compressor is deterministic across platforms: `hooks_build.deflate` (zlib 
 DEFLATE, identical on CPython and Pyodide 0.25.1) and `hooks_build.deflate_tight` (Zopfli,
 identical between the Python package and zopfli.js). The SHA-1 of each patched image is recorded in
 `tests/expected.json` and in `EXPECTED_SHA1S` in `tools/web_plugin.py`; the web page checks its
-result against it. For 1.0:
+result against it. For 1.1:
 
 | Region | Patched image | SHA-1 |
 |---|---|---|
-| USA | 562,325,568 bytes | `344694cbd2f65303d758eed423f83bb6fdafbbac` |
-| Japan | 625,168,656 bytes | `0cfaeddc82036b31d76a43a8c0253735fe8a2b64` |
+| USA | 562,325,568 bytes | `b25c6831ca68c791fa9bdd48a90050da3ed50aec` |
+| Japan | 625,093,392 bytes | `7c05fb138147c0766e796dfed241398fe87cee93` |
 
 ## Disc layout
 
@@ -113,15 +113,30 @@ The boot cards are placed there (see below).
 
 ### Reused code slots
 
-Besides the 17 KB font area, the blob places code in thirteen slots inside the original executable
+Besides the 17 KB font area, the blob places code in 23 slots inside the original executable
 (`MEMORY` in `hooks/hooks.ld`, `dead_specs` in `tools/hooks_build.py`). Most are the bodies of the
 functions the patch replaces, after the 8-byte jump written at their start: `DEADLOAD` follows the
 loader at 0x8003B7E8, `DEADMVN` and `DEADMVP` follow the block-move helpers, `DEADW1` and `DEADW2`
 the two CD wait loops, `DEADVW` the frame wait, `DEADCONV` the 4bpp converter. `FNTDEAD` holds the
-unused debug-font functions. `DEAD57`, `DEAD53`, `DEAD52` and `DEAD47` are functions that nothing
-calls or points to (`tools/deadcode.py` finds such functions across the executable and overlays).
-`DEADREV` is libspu's `_spu_setReverbAttr` (1232 bytes), replaced in place by `hook_rev_attr`
-(see "Music").
+unused debug-font functions. `DEAD57`, `DEAD53`, `DEAD52`, `DEAD47`, `DEAD3C`, `DEAD8E`, `DEADC2`,
+`DEAD46S`, `DEAD53S`, `DEADSFL`, `DEADVWM`, `DEADVBC`, `DEADHSC` and `DEADAUX` are functions that
+nothing calls or points to (`tools/deadcode.py` finds such functions across the executable and
+overlays). `DEADREV` is
+libspu's `_spu_setReverbAttr` (1232 bytes), replaced in place by `hook_rev_attr` (see "Music").
+
+A function `deadcode.py` lists is not proven unused: it does not see relative branches or every
+way a code address can be built. The libcd functions at 0x8004E958..0x8004EAA0 have no reference
+the tool finds, yet filling them with zeros stops the game loading a save. Before a new slot is
+used, fill it with zeros in a test build and run the scenario tests.
+
+The overlays mix LZ16 blobs with raw bytes, and `deadcode.py` once read only the blobs. It then
+passed 0x8003A4A8..0x8003A617 (the FMV player and the system demo loader), which `GAME2/OMAKE.BIN`
+and `GAME2/MC_SYSTM.BIN` call from their raw part; 1.1 beta builds held hook code there and the
+Extras Theater played no movie. The scan now reads both. Two checks guard the slots:
+`tests/test_deadslots.py` fails when any overlay on the disc has a `j`/`jal` to a function entry
+inside a slot listed in `UNUSED` (`tools/trap_slots.py`), and `tools/trap_slots.py` fills those slots
+with traps and plays the stock disc (boot, load, world map, Cathedral, menu, a battle).
+`tools/test_extras.py` plays Theater movie 1.
 
 ### Patched sites
 
@@ -349,9 +364,9 @@ first 2 MB.
 | 0x80204000..0x802B8FFF | decoded KOK blobs |
 | 0x802B9000..0x803CFFFF | decoded KAZ blobs |
 | 0x803D0000..0x804E4FFF | decoded BTL blobs |
-| 0x804E5000..0x805207FF | all 108 music records (CROBGM.DZ), compressed |
-| 0x80520800..0x80558FFF | all 7 character graphics records (PLYRCHR.DZ), compressed |
-| 0x80559000..0x807FF7FF | 1357-sector ring for SUBMAP, MONSTER, ROM and SDZ records |
+| 0x804E5000..0x805217FF | 121 sectors for all 108 compressed PlayStation music records (CROBGM.DZ) |
+| 0x80521800..0x8055AFFF | 115 sectors for all 7 compressed character graphics records (PLYRCHR.DZ) |
+| 0x8055B000..0x807FF7FF | 1353-sector ring for SUBMAP, MONSTER, ROM and SDZ records |
 
 With RAM8 active, a streamed overlay whose decoded blobs are all cached is not read from the disc
 at all: `hook_lz` copies each blob from the cache. If a cached blob fails its signature, the
@@ -364,8 +379,8 @@ shows an `8MB` badge when the module is active (`hook_title_badge`).
 ## NMENU: the resident pause menu
 
 `nmenu/` is a native PS1 pause menu linked at 0x801E4000 (`nmenu/nmenu.ld`). It has the Equip,
-Item (Use/Move and Organize), Tech (single, dual and triple), Config and Order screens. Selecting
-Save, or pressing SELECT anywhere, opens the original MENU.BIN.
+Item (Use/Move and Organize), Tech (single, dual and triple), Config, Order and Save screens.
+Pressing SELECT anywhere opens the original MENU.BIN.
 
 **Image.** NMENU's code (`tools/prebuilt/nmenu_code.bin`, no game data) is followed by a table block
 generated from the player's disc at patch time by `tools/nmenu_data.py`: item, equipment and tech
@@ -386,7 +401,7 @@ The town hook skips NMENU while the town is already fading out to MENU.BIN; the 
 only takes the Triangle pause, not the party switch.
 
 **Return values.** 0 closes the menu and resumes the field. 1 continues into the original MENU.BIN
-path (Save, SELECT). 2 (world map only) means the party leader changed: the original pause path
+path (SELECT). 2 (world map only) means the party leader changed: the original pause path
 runs without MENU.BIN (`hook_kaz_menu` skips the call once), and KAZ's own re-setup loads the new
 leader's world-map graphics. In a town, a leader change instead writes a field exit request to the
 current map at the leader's tile, which reloads the leader's sprite as the original menu's close
@@ -398,6 +413,66 @@ the menu is open and moved back on close, so no RAM is used for it. On open it r
 character's derived stats (battle reuses those bytes). Sound effects go through the game's own
 sound command routine (0x8003E80C). Stat formulas are in `calc_char_stats`. On close it clears the
 SNES pad buffers so the button press does not reach the field.
+
+### Native save (NMSAVE)
+
+**How the original saves.** Save in MENU.BIN runs two overlays, both loaded over the field or
+world map code:
+
+1. MENU.BIN gathers the SNES save into SRAM slot 0 (0x80032400, SNES `$70:0000`): it sets
+   0x8002E079 and 0x8002E414 to 0 (slot 0), adds 1 to the save count at 0x8002099C (kept at
+   0xFFFF), and copies eight ranges in order (table at MENU.BIN 0x800DD2D4): 0x80020400 +0x5B0
+   (items, characters, techs, party, config), 0x80020C23 +0x33 (names, gold), 0x8002E400 +0x10
+   (play time), 0x8002E100 +0x10 (map), 0x80010000 +0x200 (story flags), 0x8002E27E +2,
+   0x8002E290 +0x11, 0x80020C7C +0x1E. Slot bytes 0x834..0x9FF are not written. The checksum is
+   the 65816 one (CLC, ADC of the slot words from 0x9FE down to 0), stored at 0x800343F0 with
+   0xE41B at 0x800343F8 (SRAM footer, 0x80034200..0x800343FF).
+2. MC_WRITE.BIN (`/GAME2/MC_WRITE.BIN`, loaded at 0x8009FC30 USA, 0x800A1F50 Japan) shows the
+   slot choice, checks the card, lists files 1 to 15 (`BASLUS-01363-000NN` /
+   `BISLPS-02430-000NN`; a row is a file number, not a card block) and writes the file with the
+   resident libmcrd in the EXE (USA: `MemCardAccept` 0x8004BD94, `MemCardOpen` 0x8004C0A4,
+   `MemCardClose` 0x8004C22C, `MemCardReadData` 0x8004C270, `MemCardWriteData` 0x8004C4D8,
+   `MemCardGetDirentry` 0x8004CB7C, `MemCardSync` 0x8004CDEC, `MemCardCreateFile` 0x8004CF08,
+   `MemCardFormat` 0x8004D004; Japan 0x84 bytes lower each).
+
+The 8 KB file (builder at MC_WRITE.BIN 0x800A1A9C USA):
+
+| Offset | Size | Content |
+|---|---|---|
+| 0x000 | 0x80 | `SC`, 0x11, 1, SJIS title from the format at MC_WRITE +0x62C: file number, leader name (SJIS table at +0x460), leader level (two SJIS stars at 99), play time; CLUT of the leader's face at +0x60 |
+| 0x080 | 0x80 | face icon, 16x16 4bpp: VRAM (0x3C0 + id * 4, 0x80), CLUT (0x3C0, 0xE1 + id), from `/IMAI/F8_WIN.TIM` |
+| 0x100 | 0x80 | summary: chapter (last threshold at +0x104 + 33 n not above story byte 0x603), era (nibble table at +0x004 by location / 2), hours, minutes, gold (u32), times saved (u16, the session counter at 0x800625E4 USA / 0x800647E8 Japan plus 1, at most 999), three party entries of 14 bytes (name, id, HP, MP, level; id 0xFF when empty), 0 at 0x34, bank at 0x35, sum32 at 0x7C |
+| 0x200 + bank * 0xA00 | 0xA00 | SRAM slot image, sum32 of 0..0x9FB at 0x9FC |
+| 0x1600 + bank * 0x200 | 0x200 | SRAM footer, sum32 at 0x1FC |
+
+A new file gets bank 0; overwriting an existing one writes the other bank and flips byte 0x35.
+The write order is: create and open (a new file also gets a 0x80-byte block with 1 at 0x7C written
+at 0x100), SRAM image, footer, summary, header, icon, close. After a successful write MC_WRITE adds 1
+to the session counter. Load is not offered in this screen. Saving is allowed on the world map and
+on a field save point (0x800101CF bit 7), unless one of 0x8002E294, 0x8002E299, 0x8002E29E has bit
+6 set; MENU.BIN checks the same flags (`can_save_or_shelter`).
+
+Neither overlay can run from the field: both load over the field code. NMSAVE does both steps
+itself.
+
+**Module.** `nmenu/save.c` is linked at 0x801BC000 (`nmenu/save.ld`) and calls NMENU's drawing,
+pad and sound routines by address (`--defsym` from `nmenu.elf`, `compile_nmsave_code`). Its code
+(`tools/prebuilt/nmsave_code.bin`) is followed by tables from the player's disc
+(`tools/nmsave_data.py`, `NmsTables`, magic `NMST`): the era and chapter tables, the SJIS name
+table, the title format, the product code and the face icons from MC_WRITE.BIN and F8_WIN.TIM,
+and for the USA the screen texts of MC_WRITE.BIN (re-wrapped to 28 columns for the 8x8 font).
+The Japanese texts are written in kana in `nmsave_data.py`, as NMENU's font has no kanji; the
+Japanese list shows the era where the original shows the chapter name. The file `/NMSAVE.BIN` is
+padded to 24 KB (12 sectors) and placed right after `/NMENU.DZ` (asserted in `tools/build.py`).
+
+**Run.** NMENU's Save icon, where saving is allowed, reads the 12 sectors at `nmenu_cfg[0] +
+nmenu_cfg[1]` with `snes_read_sec` into 0x801BC000, flushes the I-cache and calls +4. The module
+switches to its own stack (0x801C4000..0x801C5FFF), invalidates the RAM record cache it overwrote
+(`dcache_invalidate_ram`, sectors 0..29 live at 0x801BC000; on 8 MB this is the prefetch stage,
+which `cd_quiesce` has committed), keeps its buffers at 0x801C2000, and returns to NMENU's main
+screen. It gathers the SNES save once per visit, when the first file is written, so leaving
+without saving does not add to the save count (the original adds 1 on entering the card screen).
+Not drawn: the face icons in the list (no free VRAM for them).
 
 ## Fast paths
 
@@ -411,14 +486,14 @@ at 0x80032E00), and the SNES LZ decompressor inside the overlays.
 no BIOS calls and no stack (`hooks/logo.S`, `hooks/card2.S`). Both live in the zero-filled part of
 the grown executable, and the PS-EXE entry point is redirected to the first:
 
-- Card 1 (0x80094000): a 1-bit 320x240 logo, held for about 2.6 s.
+- Card 1 (0x80094000): a 1-bit 320x240 logo, held for about 2.6 s; START or X skips it after 0.5 s.
 - Card 2 (stub at 0x80089800, 320x240 15-bit picture at 0x80064000; JP 0x8008A800 / 0x80065000):
   the patch notice with the seven character portraits, extracted at patch time from blob 2 of the
   player's MENU.BIN (`extract_portraits`). Only the layout is stored in the repository
   (`tools/prebuilt/card2_overlay.npz`). START or X skips it after 1 s.
 
 Each card wipes itself from RAM before jumping on; the second jumps to the original entry point
-(0x80035E98, JP 0x80035FE8). On the title menu, `hook_title_badge` draws `FAST LOAD 1.0`, plus
+(0x80035E98, JP 0x80035FE8). On the title menu, `hook_title_badge` draws `FAST LOAD 1.1`, plus
 `8MB` when RAM8 is active.
 
 ## PS2 (POPStarter / OPL)
@@ -431,20 +506,51 @@ it loads from the disc. The code does not show the cause of either.
 
 ## Music
 
-The patch adds a Music option to NMENU's Config screen with three settings, stored in the save data
-at 0x8002098F (`CFG_MUSIC`; `music_mode_get` in `hooks/hooks.c`):
+NMENU's Config has a Music option with three settings, stored in the save data at 0x8002098F
+(`CFG_MUSIC`; `music_mode_get` in `hooks/hooks.c`):
 
-| Value | Name | Effect |
-|---|---|---|
-| 0 | SNES | the reverb registers are set to the patch's own parameters (`apply_snes_rev`) and the reverb depth is halved |
-| 1 | DRY | reverb depth 0 |
-| 2 | PSX | the original reverb |
+| Value | Name | Music | Reverb |
+|---|---|---|---|
+| 0 | SNES | the SNES sound driver and samples from `/ROM.BIN` ([snes_audio.md](snes_audio.md)) | SNES echo, set by the driver |
+| 1 | DRY | the PlayStation sequencer and `CHRONO.VB` | depth 0 |
+| 2 | PSX | the PlayStation sequencer and `CHRONO.VB` | the original |
 
-`hook_rev_attr` replaces libspu's `_spu_setReverbAttr` in place, and the game's two calls to the
-reverb depth setter go through `hook_rev_depth`, which remembers the requested depth and applies
-the mode. Changing the option calls `music_sync`, which reapplies reverb type and depth right away.
-`hook_vwait` also reapplies it when the stored mode differs from the applied one. The shared state
-is at 0x800341B0 (`MUSIC_ST`).
+**Sound commands.** The game writes a 4-byte command to 0x8002FE00 and calls the sound routine;
+the patch jumps from there to `hook_snd_cmd_entry` (`hooks/start.S`). Inside the CD frame service
+(`MUSIC_ST->in_svc`) the CD must not be touched, so the entry keeps up to 4 command words
+(`MUSIC_ST->pend[]`, 0x800341C0) and `snd_flush` replays them in order at the next sound command
+or frame wait. `snd_one` sends play commands for songs 0x01..0x50 and the driver commands
+(0x80 and up) to the SNES module in SNES mode, and everything else to the game's routine.
+Songs above 0x50 are not in the SNES bank: in SNES mode `snd_use_vb` loads `CHRONO.VB` and the
+game's sequencer plays them, and the next SNES song loads `/SNESVB.BIN` again. Bytes 2 and 3 of a
+play command are not used by the SNES loader (C7:0140): renders with any values are identical.
+
+**Song read-ahead.** Each SNES song is a 3-sector record in `/SNESSEQ.BIN`. Read when the play
+command arrives, the seek and read held the game for about 30 frames while it was setting up the
+next map, and the Cathedral entry took 249 black frames against 230 in PSX mode, whose music read
+runs in the background. The module (`seq_start` in `snesmod/spu_bridge.c`) now starts the read
+through the game's CD queue into the field record pool (dcache kind 5) and marks it as the hooks'
+read-ahead (`st.pf_active`), so `cd_quiesce` and `pf_poll` finish it and add it to the pool. Until
+then the play command and the commands after it wait in `MUSIC_ST->pend[]`
+(`MUSIC_ST->seq_wait`), and `snd_flush` replays them each frame. A song already in the pool starts
+without the CD. Outside the field, in 8 MB mode, or with the drive busy, the record is read at
+once as before. The hook addresses the module needs (`st`, `calc_sig`, `dcache_pf_begin`, the CD
+queue functions) are in `hk[]` at module offset 0x5C, written per region by `tools/build.py`
+(`hooks_build.with_hook_table`). `tools/test_snes_load.py`: SNES 229 black frames, PSX 230.
+
+**Sample banks.** `/SNESVB.BIN` has the size of `CHRONO.VB` (407,584 bytes) and the same sound
+effect samples. `snes_upload_vb` copies one of the two to SPU RAM 0x1010, staging through
+0x801F0000, which is the module's RAM, so the module boots again from `/SNESMOD.BIN` afterwards.
+When the game loads `CHRONO.VB` itself, `resolve_file_loc` reads `/SNESVB.BIN` instead in SNES mode.
+
+**Mode changes.** Changing the option sets `CFG_MUSIC`; `hook_vwait` sees it differs from
+`MUSIC_ST->applied` and calls `music_sync`, which swaps the sample bank if needed, reapplies the
+reverb type and depth, and restarts the current song. While the sound driver is busy
+(`SND_FLAGS` bit 0) the swap waits and `applied` is left as it was, so the next frame wait tries
+again. `hook_rev_attr` replaces libspu's `_spu_setReverbAttr` in place, and the game's two calls to
+the reverb depth setter go through `hook_rev_depth`. In SNES mode the module writes the echo
+volume, EON, NON, PMON and the noise clock again on every tick, so libspu writes from sound
+effects do not leave them changed. The shared state is at 0x800341B0 (`MUSIC_ST`).
 
 ## Bugs worth knowing
 
@@ -454,9 +560,12 @@ exception handler returns with `k0` = 0xBFC01938, and the CPU loops on that `jr`
 flushes the cache after every inflate, so it calls FlushCache often. The symptom was a black screen
 after New Game, about 1 time in 2 on the Japan build on MiSTer and about 1 in 20 on the US build.
 The fix is `bios_flush_cache` in `hooks/start.S`: it clears SR.IEc, calls A0:44, and restores SR.
-It keeps SR and the return address in `t5`/`t7` because the blob has no room for a stack frame.
-`test_flushcache_runs_with_interrupts_off` in `tests/test_unit.py` checks the prebuilt code for both
-regions.
+It keeps SR in `s0` and the return address on a 24-byte stack frame, above the 16-byte argument area the BIOS may write. Release 1.0 kept them in
+`t5`/`t7`, which OpenBIOS's FlushCache (0xBFC0598C) overwrites: with OpenBIOS the game returned to
+garbage and fell back to the BIOS shell (issue #2). `test_flushcache_runs_with_interrupts_off` and
+`test_flushcache_keeps_no_state_in_scratch_registers` in `tests/test_unit.py` check the prebuilt
+code for both regions; `tests/test_scenario_bios.py` boots both builds on OpenBIOS and the US build
+on SCPH-7001.
 
 **The US title logo and `/IMAI/MC_READ.TIM`.** With the title menu's texture file packed into
 `/SDZ.DZ`, the US title came up without the CHRONO TRIGGER logo: the logo's texture never reached
